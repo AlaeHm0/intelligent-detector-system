@@ -1,0 +1,16 @@
+# ─── DEV profile: connects to the docker-compose Postgres + RabbitMQ ─────────
+#   Start infra first:  docker compose up -d postgres rabbitmq
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/ids
+    username: ids
+    password: ids
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: ids
+    password: ids
+
+logging:
+  level:
+    ma.supmti.ids: DEBUG

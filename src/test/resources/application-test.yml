@@ -1,0 +1,17 @@
+# ─── TEST profile: datasource + rabbitmq supplied by Testcontainers ──────────
+#   (@ServiceConnection in TestcontainersConfiguration wires the URLs at runtime)
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+app:
+  ai:
+    provider: local
+
+logging:
+  level:
+    ma.supmti.ids: INFO
+    org.testcontainers: WARN

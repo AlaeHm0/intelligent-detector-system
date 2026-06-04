@@ -1,0 +1,76 @@
+# ───────────────────────────────────────────────────────────────────────────
+# Intelligent Detector System — local infrastructure
+#   PostgreSQL (raw data + reports) and RabbitMQ (async processing queue).
+#
+#   Usage:
+#     docker compose up -d postgres rabbitmq   # infra only (run app via mvnw)
+#     docker compose --profile app up -d       # infra + the packaged app
+#
+#   RabbitMQ management UI:  http://localhost:15672  (user/pass: ids/ids)
+# ───────────────────────────────────────────────────────────────────────────
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ids-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ids}
+      POSTGRES_USER: ${POSTGRES_USER:-ids}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ids}
+    ports:
+      # Host 5433 to avoid clashing with a native Postgres on 5432.
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ids} -d ${POSTGRES_DB:-ids}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: ids-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-ids}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-ids}
+    ports:
+      - "5672:5672"     # AMQP
+      - "15672:15672"   # management UI
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # Optional: run the packaged application in a container too.
+  #   docker compose --profile app up -d
+  app:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ids-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-ids}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-ids}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-ids}
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_DEFAULT_USER:-ids}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_DEFAULT_PASS:-ids}
+      APP_AI_PROVIDER: ${APP_AI_PROVIDER:-local}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

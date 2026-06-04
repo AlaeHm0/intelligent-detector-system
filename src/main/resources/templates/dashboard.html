@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Intelligent Detector System — Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}"/>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="app-header">
+    <div>
+        <h1>Intelligent Detector System</h1>
+        <p class="subtitle">From data to intelligent decisions — live room monitoring &amp; prediction</p>
+    </div>
+    <div class="conn">
+        <span id="conn-dot" class="dot dot-off"></span>
+        <span id="conn-text">connecting…</span>
+    </div>
+</header>
+
+<!-- Critical alert banner (hidden until a DANGER is received) -->
+<div id="alert-banner" class="alert-banner hidden"></div>
+
+<main>
+    <section>
+        <h2>Room heat-map</h2>
+        <div id="rooms-grid" class="rooms-grid"></div>
+    </section>
+
+    <section class="trend-section">
+        <div class="trend-head">
+            <h2>Live trend</h2>
+            <label>Room
+                <select id="room-select"></select>
+            </label>
+        </div>
+        <canvas id="trend-chart" height="110"></canvas>
+    </section>
+
+    <section>
+        <h2>Latest reports</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Room</th><th>Temp</th><th>Predicted</th><th>Status</th>
+                    <th>Cause</th><th>Confidence</th><th>Time</th>
+                </tr>
+                </thead>
+                <tbody id="reports-body"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>
