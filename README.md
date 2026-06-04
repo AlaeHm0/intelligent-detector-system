@@ -49,8 +49,19 @@ JUnit 5 + Testcontainers · Docker Compose · Python sensor simulator.
 | `web.rest` / `web.view` / `web.ws` | REST API, Thymeleaf controller, STOMP publisher |
 | `exception` | Global `@RestControllerAdvice` → `ApiError` |
 
+## Documentation
+- 📐 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — full architecture: flow & logic
+  (with diagrams), layered/technical view, data model, AI engine, design decisions.
+- ⚙️ **[docs/CONFIGURATION.md](docs/CONFIGURATION.md)** — all env vars/profiles, how to
+  enable OpenAI mode, and the planned FCM setup.
+- 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md)** — team workflow (branches, commits, PRs, review).
+- ✅ **[TODO.md](TODO.md)** — open tasks to pick up.
+
 ## Prerequisites
-- Java 17, Docker (for Postgres + RabbitMQ and for Testcontainers), Python 3.9+ (simulator).
+- **Java 17** (`java -version`)
+- **Docker** running (for Postgres + RabbitMQ, and for the Testcontainers tests)
+- **Python 3.9+** (for the sensor simulator)
+- **Git** — no Maven install needed; use the bundled wrapper `./mvnw`.
 
 ## Quick start
 
@@ -76,6 +87,26 @@ Then open:
 
 You should see the heat-map tiles update live, and a room flip to **WARNING/DANGER** when the
 simulator injects a heat anomaly (with a red alert banner).
+
+### Stopping
+```bash
+# Ctrl+C the app and the simulator, then:
+docker compose down            # stop containers (keep data)
+docker compose down -v         # stop and wipe the database volume
+```
+
+### Troubleshooting
+- **`Port 5432 ... already in use` / DB connection refused** — a native Postgres may own
+  `5432`; our Docker Postgres is on **`5433`** on purpose. Make sure containers are up:
+  `docker ps` should show `ids-postgres` (healthy) and `ids-rabbitmq` (healthy).
+- **App fails to start: cannot connect to RabbitMQ/DB** — run `docker compose up -d postgres rabbitmq`
+  first and wait for both to be `healthy`.
+- **Tests fail with Docker errors** — the Docker daemon must be running; Testcontainers
+  needs it to start Postgres + RabbitMQ.
+- **Dashboard shows rooms but no live updates** — confirm the app log shows
+  `Worker received reading …`; if not, RabbitMQ isn't reachable.
+- **Want LLM-generated analysis** — see [docs/CONFIGURATION.md](docs/CONFIGURATION.md#ai-engine)
+  (default is the offline local engine; no key required).
 
 ## API
 

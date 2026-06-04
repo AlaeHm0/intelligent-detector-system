@@ -3,16 +3,22 @@
 Best-practice defaults were chosen now so the system is fully working; these are
 the points to revisit (raised during design — see the approved plan).
 
-## Decisions deferred (with current default)
+## ⛳ Needs credentials from the team (to unlock optional features)
 
-- [ ] **LLM provider** — default `app.ai.provider=local` (offline statistical engine, no key).
-      To enable the LLM: set `APP_AI_PROVIDER=openai` + `OPENAI_API_KEY=...`. The
-      `OpenAiEngine` already falls back to local on any error.
+These require a secret/account someone on the team must provide. Setup steps live in
+[docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
+- [ ] **🔑 OpenAI key → LLM mode** — provide an `OPENAI_API_KEY` and set
+      `APP_AI_PROVIDER=openai` in `.env`. Already coded with automatic fallback to the
+      local engine. *Owner: TBD.* → [setup](docs/CONFIGURATION.md#enable-openai-llm-mode)
+- [ ] **🔥 Firebase service-account JSON → FCM push** — create a Firebase project, decide
+      **web vs Android/iOS**, and share the service-account JSON. Server seam ready in
+      `NotificationService`. *Owner: TBD.* → [plan](docs/CONFIGURATION.md#push-notifications-firebase-cloud-messaging--planned)
+
+## Decisions deferred (with current default)
 - [ ] **API security** — the ingestion + dashboard APIs are currently open (fine for the
       demo). Recommended next step: an API-key header on `POST /api/v1/readings` (and
       Spring Security for the dashboard). Decide whether graded scope needs it.
-- [ ] **Push notifications (FCM)** — `NotificationService` logs + pushes a WebSocket alert
-      today. Real mobile/web push (FCM) is stubbed; wire it if off-dashboard alerting is needed.
 - [ ] **Device/hub registry & auth** — rooms auto-register on first reading. A formal
       device-onboarding/auth flow (per the "one hub, many detectors" brief) is future work.
 - [ ] **Threshold tuning** — `app.thresholds.*` (warning 50°C, danger 65°C, rapid-rise 8°C)
@@ -24,5 +30,7 @@ the points to revisit (raised during design — see the approved plan).
 
 - [ ] Per-room dedicated dashboard page with full report + diagnosis history.
 - [ ] Prometheus/Grafana dashboards (Actuator `/actuator/prometheus` already exposed).
-- [ ] CI workflow (GitHub Actions) running `./mvnw verify` with Testcontainers.
 - [ ] Authentication for the Swagger UI in non-dev profiles.
+
+## Done
+- [x] CI workflow (GitHub Actions) running `./mvnw verify` with Testcontainers on every PR.
